@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OS Memory Simulator</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <i class="ph-fill ph-cpu"></i>
+                <h2>OS Sim</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-target="paging-module">
+                    <i class="ph ph-squares-four"></i> Paging
+                </a>
+                <a href="#" class="nav-item" data-target="segmentation-module">
+                    <i class="ph ph-stack"></i> Segmentation
+                </a>
+                <a href="#" class="nav-item" data-target="comparison-module">
+                    <i class="ph ph-scales"></i> Comparison
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="theme-toggle" class="btn-icon" title="Toggle Theme">
+                    <i class="ph ph-moon"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="topbar">
+                <h1>Memory Management Simulation</h1>
+                <p>Interactive logical to physical address translation.</p>
+            </header>
+
+            <div class="modules-wrapper">
+                
+                <!-- PAGING MODULE -->
+                <section id="paging-module" class="module active">
+                    <div class="module-header">
+                        <h2>Paging Simulation</h2>
+                        <button class="btn btn-secondary" onclick="resetPaging()"><i class="ph ph-arrows-clockwise"></i> Reset</button>
+                    </div>
+
+                    <div class="grid-layout">
+                        <!-- Paging Inputs -->
+                        <div class="card panel-input">
+                            <h3>Configuration</h3>
+                            <div class="form-group">
+                                <label for="page-size">Page Size (Units)</label>
+                                <input type="number" id="page-size" value="2" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="logical-mem-size">Logical Memory Size (Units)</label>
+                                <input type="number" id="logical-mem-size" value="8" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="physical-mem-size">Physical Memory Size (Units)</label>
+                                <input type="number" id="physical-mem-size" value="16" min="1">
+                            </div>
+                            <hr class="divider">
+                            <div class="form-group">
+                                <label for="logical-address">Address to Translate</label>
+                                <div class="input-with-button">
+                                    <input type="number" id="logical-address" placeholder="e.g. 5" min="0">
+                                    <button class="btn btn-icon btn-random" id="paging-random-btn" title="Random Address"><i class="ph ph-dice-five"></i></button>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary w-100" id="simulate-paging-btn">Start Simulation</button>
+                            <div id="paging-step-controls" style="display: none; margin-top: 1rem; gap: 0.5rem; flex-direction: column;">
+                                <button class="btn btn-primary w-100" id="paging-next-btn" style="background-color: var(--status-success); border: none;">Next Step <i class="ph ph-arrow-right"></i></button>
+                                <button class="btn btn-secondary w-100" id="paging-cancel-btn">Cancel Simulation</button>
+                            </div>
+                        </div>
+
+                        <!-- Visualization Area -->
+                        <div class="card panel-visual" id="paging-visualization">
+                            <h3>Memory Map</h3>
+                            <!-- Dynamic Content Rendered Here -->
+                            <div class="empty-state">
+                                <i class="ph ph-projector-screen-chart"></i>
+                                <p>Configure memory and simulate to render maps.</p>
+                            </div>
+                        </div>
+
+                        <!-- Step-by-Step Translation Area -->
+                        <div class="card panel-logs span-full" style="display: none;" id="paging-log-panel">
+                            <h3>Current Action</h3>
+                            <div id="paging-current-step" class="step-card" style="font-size: 1.15rem; padding: 1.5rem; border-left-width: 6px;">
+                                <!-- Step content injected here -->
+                            </div>
+                            <div class="result-box" id="paging-result-box" style="margin-top: 1rem;"></div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- SEGMENTATION MODULE -->
+                <section id="segmentation-module" class="module">
+                    <div class="module-header">
+                        <h2>Segmentation Simulation</h2>
+                        <button class="btn btn-secondary" onclick="resetSegmentation()"><i class="ph ph-arrows-clockwise"></i> Reset</button>
+                    </div>
+
+                    <div class="grid-layout">
+                        <!-- Segmentation Inputs -->
+                        <div class="card panel-input">
+                            <h3>Segment Table</h3>
+                            <div class="segment-config-container" id="segment-inputs">
+                                <!-- Dynamic Segments -->
+                            </div>
+                            <button class="btn btn-secondary btn-small mb-4" id="add-segment-btn"><i class="ph ph-plus"></i> Add Segment</button>
+
+                            <hr class="divider">
+                            <div class="form-group">
+                                <label for="seg-number">Segment Number</label>
+                                <input type="number" id="seg-number" placeholder="e.g. 0">
+                            </div>
+                            <div class="form-group">
+                                <label for="seg-offset">Offset</label>
+                                <div class="input-with-button">
+                                    <input type="number" id="seg-offset" placeholder="e.g. 250">
+                                    <button class="btn btn-icon btn-random" id="seg-random-btn" title="Random Query"><i class="ph ph-dice-five"></i></button>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary w-100" id="simulate-seg-btn">Start Simulation</button>
+                            <div id="seg-step-controls" style="display: none; margin-top: 1rem; gap: 0.5rem; flex-direction: column;">
+                                <button class="btn btn-primary w-100" id="seg-next-btn" style="background-color: var(--status-success); border: none;">Next Step <i class="ph ph-arrow-right"></i></button>
+                                <button class="btn btn-secondary w-100" id="seg-cancel-btn">Cancel Simulation</button>
+                            </div>
+                        </div>
+
+                        <!-- Logical memory to physical view -->
+                        <div class="card panel-visual" id="seg-visualization">
+                            <h3>Physical Memory (Segments)</h3>
+                            <div class="empty-state">
+                                <i class="ph ph-projector-screen-chart"></i>
+                                <p>Provide details and simulate.</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Output Log -->
+                        <div class="card panel-logs span-full" style="display: none;" id="seg-log-panel">
+                            <h3>Current Action</h3>
+                            <div id="seg-current-step" class="step-card" style="font-size: 1.15rem; padding: 1.5rem; border-left: 6px solid var(--accent-secondary);">
+                                <!-- Step content injected here -->
+                            </div>
+                            <div class="result-box" id="seg-result-box" style="margin-top: 1rem;"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- COMPARISON MODULE -->
+                <section id="comparison-module" class="module">
+                    <div class="module-header">
+                        <h2>Paging vs. Segmentation</h2>
+                    </div>
+                    <div class="comparison-grid">
+                        <div class="card comp-card">
+                            <div class="card-icon"><i class="ph ph-squares-four text-primary"></i></div>
+                            <h3>Paging</h3>
+                            <ul>
+                                <li>Divides memory into fixed-size <strong>pages</strong> and <strong>frames</strong>.</li>
+                                <li>Transparent to the programmer/user.</li>
+                                <li>Causes <strong>Internal Fragmentation</strong>.</li>
+                                <li>Logical address = Page Number + Offset.</li>
+                                <li>No external fragmentation. Hardware support required for page tables.</li>
+                            </ul>
+                        </div>
+                        <div class="card comp-card">
+                            <div class="card-icon"><i class="ph ph-stack text-secondary"></i></div>
+                            <h3>Segmentation</h3>
+                            <ul>
+                                <li>Divides memory into variable-size <strong>segments</strong> based on logic.</li>
+                                <li>Programmer is aware of segments (functions, arrays, etc.).</li>
+                                <li>Causes <strong>External Fragmentation</strong>.</li>
+                                <li>Logical address = Segment Number + Offset.</li>
+                                <li>No internal fragmentation, but compiling segment tables requires strict bounds checking.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+    <script src="js/paging.js"></script>
+    <script src="js/segmentation.js"></script>
+</body>
+</html>
