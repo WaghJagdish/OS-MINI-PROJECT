@@ -4,6 +4,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // Tab Navigation Logic
     const navItems = document.querySelectorAll('.nav-item');
     const modules = document.querySelectorAll('.module');
+    const sidebarNav = document.getElementById('sidebar-nav');
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+
+    if(mobileMenuBtn) {
+        mobileMenuBtn.addEventListener('click', () => {
+            sidebarNav.classList.toggle('menu-open');
+        });
+    }
 
     navItems.forEach(item => {
         item.addEventListener('click', (e) => {
@@ -20,6 +28,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const targetId = item.getAttribute('data-target');
             document.getElementById(targetId).classList.add('active');
             
+            // Close mobile menu on select
+            if(sidebarNav) sidebarNav.classList.remove('menu-open');
+            
             // Minor animation reset
             const targetModule = document.getElementById(targetId);
             targetModule.style.animation = 'none';
@@ -29,17 +40,20 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Theme Toggle Logic
-    const themeToggleBtn = document.getElementById('theme-toggle');
+    const themeToggleBtns = [document.getElementById('theme-toggle'), document.getElementById('theme-toggle-mobile')];
     const body = document.body;
 
-    themeToggleBtn.addEventListener('click', () => {
-        if (body.classList.contains('dark-theme')) {
-            body.classList.replace('dark-theme', 'light-theme');
-            themeToggleBtn.innerHTML = '<i class="ph ph-sun"></i>';
-        } else {
-            body.classList.replace('light-theme', 'dark-theme');
-            themeToggleBtn.innerHTML = '<i class="ph ph-moon"></i>';
-        }
+    themeToggleBtns.forEach(btn => {
+        if(!btn) return;
+        btn.addEventListener('click', () => {
+            if (body.classList.contains('dark-theme')) {
+                body.classList.replace('dark-theme', 'light-theme');
+                themeToggleBtns.forEach(b => { if(b) b.innerHTML = '<i class="ph ph-sun"></i>'; });
+            } else {
+                body.classList.replace('light-theme', 'dark-theme');
+                themeToggleBtns.forEach(b => { if(b) b.innerHTML = '<i class="ph ph-moon"></i>'; });
+            }
+        });
     });
     
     // Global Utility Functions

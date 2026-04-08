@@ -17,10 +17,20 @@
         <!-- Sidebar Navigation -->
         <aside class="sidebar">
             <div class="sidebar-brand">
-                <i class="ph-fill ph-cpu"></i>
-                <h2>OS Sim</h2>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="ph-fill ph-cpu"></i>
+                    <h2>OS Sim</h2>
+                </div>
+                <div class="mobile-controls">
+                    <button id="theme-toggle-mobile" class="btn-icon mobile-only" title="Toggle Theme">
+                        <i class="ph ph-moon"></i>
+                    </button>
+                    <button id="mobile-menu-btn" class="btn-icon mobile-only" title="Open Menu">
+                        <i class="ph ph-list"></i>
+                    </button>
+                </div>
             </div>
-            <nav class="sidebar-nav">
+            <nav class="sidebar-nav" id="sidebar-nav">
                 <a href="#" class="nav-item active" data-target="paging-module">
                     <i class="ph ph-squares-four"></i> Paging
                 </a>
